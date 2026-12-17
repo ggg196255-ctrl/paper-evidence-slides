@@ -9,7 +9,8 @@ with tempfile.TemporaryDirectory() as td:
     (p/"plan.json").write_text(json.dumps(plan),encoding="utf-8")
     subprocess.run([sys.executable,str(Path(__file__).with_name("analyze.py")),str(p/"x.csv"),str(p/"plan.json"),str(p/"out")],check=True)
     r=json.loads((p/"out/statistics.json").read_text()); a=json.loads((p/"out/data_audit.json").read_text())
-    assert r["analysis"]["n_complete"]==8 and r["analysis"]["effect"]["estimate"] is not None
+    assert r["analysis"]["n_complete"]==8 and r["analysis"]["effect"]["estimate"]<0
+    assert len(r["analysis"]["confidence_interval"])==2
     assert a["rows_loaded"]==8 and a["outlier_policy"]=="report_only"
 print("PASS synthetic counts, effect evidence, and non-deleting outlier policy")
 

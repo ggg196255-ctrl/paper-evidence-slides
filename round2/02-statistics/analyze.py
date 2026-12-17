@@ -43,12 +43,27 @@ def shapiro(x):
             "note": "first 5000 rows used" if len(a)>5000 else None}
 
 
-def bootstrap_ci(values, fn, confidence, seed, reps=4000):
+def bootstrap_one(values, fn, confidence, seed, reps=4000):
     a = np.asarray(values)
     rng = np.random.default_rng(seed)
     sims = [fn(a[rng.integers(0, len(a), len(a))]) for _ in range(reps)]
+    sims = [v for v in sims if np.isfinite(v)]
+    if not sims: raise ValueError("bootstrap statistic was undefined in every resample")
     tail = (1-confidence)/2
     return [float(np.quantile(sims, tail)), float(np.quantile(sims, 1-tail))]
+
+
+def bootstrap_two(a, b, fn, confidence, seed, reps=4000):
+    a, b = np.asarray(a), np.asarray(b)
+    rng = np.random.default_rng(seed)
+    sims=[]
+    for _ in range(reps):
+        aa=a[rng.integers(0,len(a),len(a))]; bb=b[rng.integers(0,len(b),len(b))]
+        sims.append(fn(aa,bb))
+    sims = [v for v in sims if np.isfinite(v)]
+    if not sims: raise ValueError("bootstrap statistic was undefined in every resample")
+    tail=(1-confidence)/2
+    return [float(np.quantile(sims,tail)),float(np.quantile(sims,1-tail))]
 
 
 def hedges_g(a, b):
@@ -105,14 +120,15 @@ def main():
         if len(arrays)==2 and normal_ok:
             test=stats.ttest_ind(arrays[0],arrays[1],equal_var=False); method="Welch independent t-test"
             effect={"name":"Hedges g (first minus second)","estimate":hedges_g(arrays[0],arrays[1])}
-            def diff(z):
-                n=len(arrays[0]); return np.mean(z[:n])-np.mean(z[n:])
-            joined=np.concatenate(arrays); ci=bootstrap_ci(joined,diff,conf,seed)
+            ci=bootstrap_two(arrays[0],arrays[1],lambda aa,bb: np.mean(aa)-np.mean(bb),conf,seed)
             stat={"statistic":float(test.statistic),"p":float(test.pvalue),"df":float(test.df)}
         elif len(arrays)==2:
             test=stats.mannwhitneyu(arrays[0],arrays[1],alternative="two-sided"); method="Mann-Whitney U"
-            rbc=1-2*float(test.statistic)/(len(arrays[0])*len(arrays[1]))
-            effect={"name":"rank-biserial correlation (first minus second)","estimate":rbc}; ci=None
+            rbc=2*float(test.statistic)/(len(arrays[0])*len(arrays[1]))-1
+            def rb(aa,bb):
+                u=stats.mannwhitneyu(aa,bb,alternative="two-sided").statistic
+                return 2*float(u)/(len(aa)*len(bb))-1
+            effect={"name":"rank-biserial correlation (first minus second)","estimate":rbc}; ci=bootstrap_two(arrays[0],arrays[1],rb,conf,seed)
             stat={"statistic":float(test.statistic),"p":float(test.pvalue),"df":None}
         elif normal_ok:
             test=stats.f_oneway(*arrays); method="one-way ANOVA"
@@ -132,8 +148,12 @@ def main():
         if len(part)<3: raise ValueError("correlation needs at least three complete pairs")
         normal=shapiro(a).get("p",0)>=alpha and shapiro(b).get("p",0)>=alpha
         test=stats.pearsonr(a,b) if normal else stats.spearmanr(a,b); method="Pearson correlation" if normal else "Spearman correlation"
+        def corr(z):
+            aa=z[:,0]; bb=z[:,1]
+            return (stats.pearsonr(aa,bb).statistic if normal else stats.spearmanr(aa,bb).statistic)
+        ci=bootstrap_one(np.column_stack([a,b]),corr,conf,seed)
         result["analysis"]={"kind":"correlation","predictor":predictor,"n_complete":len(part),"method":method,
-                            "estimate":float(test.statistic),"p":float(test.pvalue),"decision":("reject" if test.pvalue<alpha else "do_not_reject")}
+                            "estimate":float(test.statistic),"confidence_interval":ci,"p":float(test.pvalue),"decision":("reject" if test.pvalue<alpha else "do_not_reject")}
     (out/"data_audit.json").write_text(json.dumps(audit,ensure_ascii=False,indent=2),encoding="utf-8")
     (out/"statistics.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
 
