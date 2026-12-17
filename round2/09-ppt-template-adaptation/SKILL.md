@@ -7,6 +7,8 @@ description: Adapt an academic presentation to an actual PPTX template while pre
 
 Read `/input/case.json`, `task.md`, `environment/resources.yaml`, every scientific source, the supplied template, and any starting deck. Record exact slide count, required page types, audience/language, minimum fonts, color/font rules, export requirements, and `output_contract`. Work in `/app/work`; final editable and rendered artifacts belong under `/app/output`.
 
+Initialize the exact output contract first: `python /skills/weekly-skill/scripts/result_guard.py init`.
+
 ## Index the real template
 
 Before composing content, inventory slide size, theme fonts/colors, masters, layouts, placeholder IDs/types/boxes, sample slides, footer/page-number fields, background, and permitted logo regions. Save `/app/work/template_index.json` with hashes of `ppt/theme`, `ppt/slideMasters`, and `ppt/slideLayouts`. A layout's visible name is not enough; select it by master relationship and placeholder signature.
@@ -26,7 +28,7 @@ Scale figures proportionally. Crop only decorative margins unless the case autho
 Save to a new PPTX, reopen it, and compare template-critical OOXML hashes. Export with the provided Office renderer to PDF and per-slide PNGs. Inspect every page for clipping, substitutions, figure legibility, footer consistency, title/baseline alignment, and page count. Run:
 
 ```sh
-python /skills/weekly-skill/deck_preflight.py /app/output/deck.pptx /app/output/preflight.json \
+python /skills/weekly-skill/scripts/deck_preflight.py /app/output/deck.pptx /app/output/preflight.json \
   --template TEMPLATE.pptx --pdf /app/output/deck.pdf --previews '/app/output/slide-*.png' \
   --min-font-pt CASE_MINIMUM
 ```
@@ -36,4 +38,6 @@ Also measure batch consistency: master/layout relationship, title/footer positio
 ## Deliver
 
 Return editable PPTX, PDF, all PNG previews, template index, adaptation plan/report, evidence map, preflight, and change record. Build `result.json` from the exact case contract with `case_id`, actual paths, status, sources, uncertainty, renderer/tool versions, and template hash. Status is `ok` only when the actual template is inherited, source claims resolve, batch checks pass, and a real render was inspected. Missing fonts, layouts, renderers, or sources produce an explicit partial result.
+
+Read `references/TEMPLATE_CHECKS.md` when interpreting template-critical failures, then run `python /skills/weekly-skill/scripts/result_guard.py validate`.
 

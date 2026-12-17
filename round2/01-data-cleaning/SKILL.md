@@ -7,18 +7,20 @@ description: Clean published aggregate-table transcriptions with explicit dictio
 
 Treat the case as a transcription-repair task, not raw experimental data. Read `/input/case.json`, `task.md`, `environment/resources.yaml`, the complete aggregate tables, dictionary, per-metric unit/QC rules, and cleaning workorder before changing anything. The actual files control facts. Work in `/app/work`; final files and `result.json` belong in `/app/output`.
 
+Initialize a contract-complete partial result before data work: `python /skills/weekly-skill/scripts/result_guard.py init`.
+
 ## Freeze inputs and the contract
 
 Inventory every input with byte size and SHA-256. Detect encoding and delimiter from bytes; never overwrite a source. Copy the exact raw tables to `/app/work/raw/` and record the chosen decoder. Read all fields and types in `output_contract`; the final `result.json` must contain `case_id` plus every field with the requested type.
 
-Convert the supplied dictionary, QC/unit rules, and workorder into `/app/work/cleaning_spec.json` using `SPEC.md`. This is a transcription of explicit rules, not an invitation to invent them. Unknown units, ambiguous mojibake, unsupported dates, conflicting duplicate rows, or absent dictionary fields are blockers for the affected cells. Do not infer population distributions, winsorize, interpolate, or impute missing/invalid aggregate values.
+Convert the supplied dictionary, QC/unit rules, and workorder into `/app/work/cleaning_spec.json` using `references/SPEC.md`. This is a transcription of explicit rules, not an invitation to invent them. Unknown units, ambiguous mojibake, unsupported dates, conflicting duplicate rows, or absent dictionary fields are blockers for the affected cells. Do not infer population distributions, winsorize, interpolate, or impute missing/invalid aggregate values.
 
 ## Apply only authorized transformations
 
 Run:
 
 ```sh
-python /skills/weekly-skill/clean_aggregate.py DATA_TABLE /app/work/cleaning_spec.json /app/output
+python /skills/weekly-skill/scripts/clean_aggregate.py DATA_TABLE /app/work/cleaning_spec.json /app/output
 ```
 
 Permitted operations are those explicitly present in the spec: Unicode normalization; surrounding-space cleanup; declared missing-token recognition; lossless type parsing; declared date formats; exact category maps; explicit source-unit to target-unit conversion; stated precision; and duplicate resolution using the stated real key and policy. A physically out-of-range cell remains missing in the clean table and is logged as invalid; it is never clipped or filled. A duplicate conflict remains unresolved unless the workorder gives a deterministic precedence rule.
@@ -37,6 +39,8 @@ The script writes `clean.csv`, `changes.csv`, `issues.csv`, and `quality.json`. 
 6. Re-running with the same bytes and spec yields byte-identical CSV/JSON outputs.
 
 If a required field cannot be repaired, deliver unaffected rows and mark status `partial`; do not mark `ok` merely because files were written. Write `/app/output/result.json` from the actual contract, pointing to the clean table, rule/spec, change and issue logs, quality report, input hashes, status, and uncertainties. Re-open each output and recompute the report counts before finishing.
+
+Finish with `python /skills/weekly-skill/scripts/result_guard.py validate`; fix missing contract fields before returning.
 
 ## Failure boundaries
 

@@ -11,7 +11,7 @@ Independent Skill submissions for the ten tasks shown in the second-round produc
 | 系列图的素材与风格统一 | `05-figure-series` | ready; daily quota reset pending |
 | 文字修正与中英双语排版 | `06-bilingual-figure-text` | ready; daily quota reset pending |
 | 规范导出与文件检查 | `07-export-preflight` | submitted, attempt 167661 |
-| 论文转学术 PPT | repository root | submitted separately |
+| 论文转学术 PPT | `00-paper-to-ppt` | repaired bundle pending retry of attempt 167604 |
 | 学术 PPT 生成与编辑 | `08-ppt-generation-editing` | submitted, attempt 167662 |
 | 学术 PPT 模板与格式适配 | `09-ppt-template-adaptation` | submitted, attempt 167664 |
 

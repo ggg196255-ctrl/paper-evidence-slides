@@ -7,6 +7,8 @@ description: Export an existing matplotlib make_figure() artwork to required TIF
 
 Read `/input/case.json`, `task.md`, `environment/resources.yaml`, the full requirements JSON, and the supplied Python artwork script. Work in `/app/work`; final figure, `preflight.json`, and contract-shaped `result.json` belong in `/app/output`. The saved bytes, not matplotlib's interactive preview, determine pass/fail.
 
+Initialize the exact output contract first: `python /skills/weekly-skill/scripts/result_guard.py init`.
+
 ## Preserve the artwork and normalize requirements
 
 Hash the input script and requirements. Import the script from its exact path and require a callable `make_figure()` returning a matplotlib `Figure`. Do not edit its data, labels, plotted values, or scientific relationships. Interpret physical size, DPI, format, color mode, compression, font, transparency, minimum line width, and maximum file size exactly as specified; record unknown keys instead of guessing.
@@ -14,7 +16,7 @@ Hash the input script and requirements. Import the script from its exact path an
 Run:
 
 ```sh
-python /skills/weekly-skill/export_artwork.py REQUIREMENTS.json ARTWORK.py /app/output
+python /skills/weekly-skill/scripts/export_artwork.py REQUIREMENTS.json ARTWORK.py /app/output
 ```
 
 The script sets the requested physical canvas before export, applies only declared export-level font/line rules, writes the exact `file_name`, then reopens or parses the actual file. It never treats a DPI header edit or pixel interpolation as recovered native detail.
@@ -30,4 +32,6 @@ Correct failures at their source and export again. Do not merely rewrite metadat
 ## Close against the case contract
 
 Confirm the requested filename exists, opens, and hashes stably. Recompute `all_pass` from individual boolean checks. Write `result.json` with the exact `output_contract` fields and types plus `case_id`; point to the figure and preflight report, state actual format/status, sources, uncertainty, and change record. A run is `ok` only when every mandatory check is measured and passes and the visual inspection found no clipping or missing glyphs.
+
+Finish with `python /skills/weekly-skill/scripts/result_guard.py validate`.
 

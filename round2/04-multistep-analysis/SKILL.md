@@ -7,16 +7,18 @@ description: Orchestrate research data import, validation, cleaning, statistical
 
 Read `/input/case.json`, `task.md`, `environment/resources.yaml`, all source/data-dictionary files, and the complete `output_contract`. Work in `/app/work`; final artifacts and `result.json` belong in `/app/output`. Actual source bytes and schemas are authoritative.
 
-See `REFERENCES.md` for the open-source pipeline/versioning ideas adapted into the lightweight checkpoint manifest.
+Initialize `/app/output/result.json` first with `python /skills/weekly-skill/scripts/result_guard.py init`.
+
+See `references/REFERENCES.md` for the open-source pipeline/versioning ideas adapted into the lightweight checkpoint manifest.
 
 ## Build the evidence graph
 
-Create `/app/work/run_plan.json` from `RUN_PLAN.md`. Define the question, observational unit, source tables, keys, units, joins, missing/duplicate/outlier policies, analysis design, requested figures, report audience, and output contract. Unresolved units, keys, pairing, or category semantics are blocking—not prompts to guess.
+Create `/app/work/run_plan.json` from `references/RUN_PLAN.md`. Define the question, observational unit, source tables, keys, units, joins, missing/duplicate/outlier policies, analysis design, requested figures, report audience, and output contract. Unresolved units, keys, pairing, or category semantics are blocking—not prompts to guess.
 
 Initialize a manifest:
 
 ```sh
-python /skills/weekly-skill/workflow_guard.py init /input/case.json /app/work/manifest.json
+python /skills/weekly-skill/scripts/workflow_guard.py init /input/case.json /app/work/manifest.json
 ```
 
 Execute six stages in order. Each stage must consume immutable, hashed artifacts from the previous accepted stage and produce an artifact plus machine-readable audit. Save useful partial outputs early.
@@ -31,7 +33,7 @@ Execute six stages in order. Each stage must consume immutable, hashed artifacts
 After each successful stage record it:
 
 ```sh
-python /skills/weekly-skill/workflow_guard.py record /app/work/manifest.json STAGE INPUT_PATH OUTPUT_PATH AUDIT_PATH ok
+python /skills/weekly-skill/scripts/workflow_guard.py record /app/work/manifest.json STAGE INPUT_PATH OUTPUT_PATH AUDIT_PATH ok
 ```
 
 If a gate fails, record `partial` or `blocked`, preserve its diagnostic, and do not run dependent stages as if accepted. Fix only the failed stage and descendants; do not restart or silently mutate accepted ancestors.
@@ -48,10 +50,12 @@ If a gate fails, record `partial` or `blocked`, preserve its diagnostic, and do 
 Run final verification:
 
 ```sh
-python /skills/weekly-skill/workflow_guard.py verify /app/work/manifest.json
+python /skills/weekly-skill/scripts/workflow_guard.py verify /app/work/manifest.json
 ```
 
 ## Deliver against the contract
 
 Write `/app/output/result.json` with `case_id` and every original `output_contract` field/type. Include or point to the plan, manifest, field map, clean data, change/issue logs, statistics, code, figure/source data, caption, report, source hashes, versions, status, and uncertainties. Do not invent benchmark comparisons or claim tools/checks that were not run. `ok` requires every mandatory stage and output-contract field to be verified; otherwise return the best honest partial result with the exact blocked stage and recovery action.
+
+Then run `python /skills/weekly-skill/scripts/result_guard.py validate`.
 

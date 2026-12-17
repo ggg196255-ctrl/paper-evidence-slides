@@ -7,13 +7,15 @@ description: Reuse supplied scientific figure assets and unify a related figure 
 
 Read `/input/case.json`, `task.md`, `environment/resources.yaml`, every source figure/asset/reference, and the entire `output_contract`. Work in `/app/work`; actual unified SVGs, PNG previews, ledgers/configuration, audits, and `result.json` belong in `/app/output`. Do not invent scientific objects from a style reference.
 
-See `REFERENCES.md` for the open-source SVG/rendering projects informing deterministic assembly and preview verification.
+Initialize the exact output contract first: `python /skills/weekly-skill/scripts/result_guard.py init`.
+
+See `references/REFERENCES.md` for the open-source SVG/rendering projects informing deterministic assembly and preview verification.
 
 ## Freeze content before styling
 
 Create `/app/work/content_ledger.json` for every figure: figure ID, canvas orientation/aspect, ordered panels, each scientific object and count, labels, nodes, directed/undirected edges, arrow direction, containment, relative stage/order, and immutable colors/symbols if semantically meaningful. Record ambiguous items rather than resolving them aesthetically. Hash every input.
 
-Create `/app/work/style_config.json` from `STYLE_SCHEMA.json`. Separate semantic roles (`treatment`, `control`, `substrate`, `product`, `activation`, `inhibition`) from literal colors/icons. Build `asset_map` entries that bind a scientific object ID to one supplied or generated asset hash. The same object must resolve to the same asset across the series unless the case explicitly calls for a state variant.
+Create `/app/work/style_config.json` from `references/STYLE_SCHEMA.json`. Separate semantic roles (`treatment`, `control`, `substrate`, `product`, `activation`, `inhibition`) from literal colors/icons. Build `asset_map` entries that bind a scientific object ID to one supplied or generated asset hash. The same object must resolve to the same asset across the series unless the case explicitly calls for a state variant.
 
 ## Generate assets, not new science
 
@@ -36,10 +38,12 @@ Render a PNG preview from each SVG at the contract size. If only a raster source
 Run the structural helper:
 
 ```sh
-python /skills/weekly-skill/audit_series.py /app/work/style_config.json /app/output/series_audit.json /app/output/*.svg
+python /skills/weekly-skill/scripts/audit_series.py /app/work/style_config.json /app/output/series_audit.json /app/output/*.svg
 ```
 
 Open every real PNG preview and inspect scientific legibility, crop boundaries, text, arrows, overlap, and consistent object appearance. Structural checks cannot certify scientific correctness by themselves.
 
 Write `result.json` with exact case fields/types and `case_id`, pointing to SVG/PNG outputs, content ledger, asset mapping, style config, audits, sources, status, and uncertainties. Mark partial when any protected relation or requested asset cannot be verified. An attractive but content-drifting series is a failure.
+
+Finish with `python /skills/weekly-skill/scripts/result_guard.py validate`.
 

@@ -7,11 +7,13 @@ description: Correct scientific figure labels and produce the explicitly request
 
 Read `/input/case.json`, `task.md`, `environment/resources.yaml`, every source image/vector, the authoritative correction/glossary table, font requirements, target language, and full `output_contract`. Work in `/app/work`; actual updated figure, preview, label audit, sources, and `result.json` belong in `/app/output`.
 
-See `REFERENCES.md` for the open-source font and SVG rendering systems informing glyph-preserving validation.
+Initialize the exact output contract first: `python /skills/weekly-skill/scripts/result_guard.py init`.
+
+See `references/REFERENCES.md` for the open-source font and SVG rendering systems informing glyph-preserving validation.
 
 ## Build an exact change contract
 
-Hash each input. Write `/app/work/labels.json` using `LABEL_SCHEMA.json`. For every target record stable ID/location/object anchor, exact old token, exact approved Chinese and/or English string, required language, unit/symbol code points, line-break permission, alignment, and minimum size. Copy text from the supplied table; do not translate, abbreviate, pluralize, change capitalization, normalize scientific symbols into different characters, or drop qualifiers to make text fit.
+Hash each input. Write `/app/work/labels.json` using `references/LABEL_SCHEMA.json`. For every target record stable ID/location/object anchor, exact old token, exact approved Chinese and/or English string, required language, unit/symbol code points, line-break permission, alignment, and minimum size. Copy text from the supplied table; do not translate, abbreviate, pluralize, change capitalization, normalize scientific symbols into different characters, or drop qualifiers to make text fit.
 
 Create a preservation ledger for all non-target objects: stable SVG IDs where available; otherwise masks/bounding boxes plus hashes of untouched regions. Record shape/node/edge/arrow counts and relations. Only listed label regions may change.
 
@@ -34,7 +36,7 @@ Keep numbers, signs, Greek letters, superscripts/subscripts, chemical formulae, 
 Run:
 
 ```sh
-python /skills/weekly-skill/label_audit.py /app/work/labels.json /app/output/updated.svg /app/output/label_audit.json --source SOURCE.svg
+python /skills/weekly-skill/scripts/label_audit.py /app/work/labels.json /app/output/updated.svg /app/output/label_audit.json --source SOURCE.svg
 ```
 
 Omit `--source` only when no source SVG exists and clearly state that preservation was visually/pixel checked instead. The helper verifies exact target text, forbidden old tokens, language, required IDs, and byte-stable protected SVG subtrees. It does not detect visual overlap.
@@ -42,4 +44,6 @@ Omit `--source` only when no source SVG exists and clearly state that preservati
 Render and inspect the real preview at delivery size. Check clipping, overlap, leader/anchor association, line spacing, font fallback, glyph substitution, and that every non-target shape/color/relation is unchanged. For raster edits, compare outside-mask pixels and report the measured difference; any unexplained change is failure.
 
 Write `result.json` with exact case fields/types and `case_id`, linking updated figure/preview, `labels.json`, label audit, preservation comparison, source hashes, change log, status, and uncertainties. Mark partial if a supplied font is unavailable, an approved translation is missing, exact glyph rendering fails, or non-target preservation cannot be established. A fluent but unauthorized translation is incorrect.
+
+Finish with `python /skills/weekly-skill/scripts/result_guard.py validate`.
 

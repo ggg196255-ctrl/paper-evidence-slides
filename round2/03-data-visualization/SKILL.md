@@ -7,11 +7,13 @@ description: Turn CSV or SQLite research data into publication-ready, editable f
 
 Read `/input/case.json`, `task.md`, `environment/resources.yaml`, the data dictionary, source files, and `output_contract`. Work in `/app/work`; final editable SVG, PNG preview, data slice, caption, audit, and `result.json` belong in `/app/output`.
 
-See `REFERENCES.md` for the open-source plotting systems used as design references; no gallery image or prepared case output is bundled.
+Run `python /skills/weekly-skill/scripts/result_guard.py init` before plotting so the exact output contract survives a renderer failure.
+
+See `references/REFERENCES.md` for the open-source plotting systems used as design references; no gallery image or prepared case output is bundled.
 
 ## Establish the visual claim
 
-Before plotting, write `/app/work/figure_spec.json` using `FIGURE_SPEC.md`. State the question, observational unit, x/y/group fields, units, aggregation, uncertainty definition, scale, ordering, target width, format, and accessibility constraints. Every visual channel must map to a named field or declared constant. If the case does not define a unit or uncertainty measure, label it unknown/not shown; never invent SD, SE, CI, significance, or causal direction.
+Before plotting, write `/app/work/figure_spec.json` using `references/FIGURE_SPEC.md`. State the question, observational unit, x/y/group fields, units, aggregation, uncertainty definition, scale, ordering, target width, format, and accessibility constraints. Every visual channel must map to a named field or declared constant. If the case does not define a unit or uncertainty measure, label it unknown/not shown; never invent SD, SE, CI, significance, or causal direction.
 
 Hash and preserve source bytes. For SQLite, inspect schema and issue one saved read-only `SELECT`; for CSV, record decoder and row count. Create a source-to-mark table: one raw/analysis row must be traceable to its plotted point or to a documented aggregation cell. Keep missing, duplicate, and outlier decisions in the audit; default to showing valid observations rather than deleting them.
 
@@ -28,7 +30,7 @@ Use position before area/angle. Recommended gates:
 Run the helper for supported cases:
 
 ```sh
-python /skills/weekly-skill/render_figure.py DATA.csv /app/work/figure_spec.json /app/output
+python /skills/weekly-skill/scripts/render_figure.py DATA.csv /app/work/figure_spec.json /app/output
 ```
 
 It writes `figure.svg`, `figure.png`, `plot_data.csv`, `caption.txt`, and `visual_audit.json`. SVG is the editable source and PNG is the inspection preview. Use the Okabe–Ito palette, redundant marker/line encodings when groups overlap, direct units on axes, descriptive titles rather than conclusions, and a zero baseline for bars. Do not truncate a quantitative axis merely to amplify differences; if a log scale is scientifically justified, label it and reject nonpositive values transparently.
@@ -42,4 +44,6 @@ Open the real PNG at the requested physical width. Check all four edges, glyphs,
 Caption must independently state population/data source, variables and units, n, exclusions, aggregation, error-bar/interval definition, statistical annotation method and multiplicity adjustment (or explicitly none), and transformations. Never let decorative polish substitute for a missing scientific definition.
 
 Write `result.json` with exact `output_contract` fields/types and `case_id`, pointing to source hashes, figure spec, plotting code, plot data, SVG, PNG, caption, audit, status, and uncertainties. Mark partial if a required unit, font, glyph, export property, or statistical annotation could not be verified.
+
+Finish with `python /skills/weekly-skill/scripts/result_guard.py validate`.
 
