@@ -7,6 +7,8 @@ description: Turn CSV or SQLite research data into publication-ready, editable f
 
 Read `/input/case.json`, `task.md`, `environment/resources.yaml`, the data dictionary, source files, and `output_contract`. Work in `/app/work`; final editable SVG, PNG preview, data slice, caption, audit, and `result.json` belong in `/app/output`.
 
+See `REFERENCES.md` for the open-source plotting systems used as design references; no gallery image or prepared case output is bundled.
+
 ## Establish the visual claim
 
 Before plotting, write `/app/work/figure_spec.json` using `FIGURE_SPEC.md`. State the question, observational unit, x/y/group fields, units, aggregation, uncertainty definition, scale, ordering, target width, format, and accessibility constraints. Every visual channel must map to a named field or declared constant. If the case does not define a unit or uncertainty measure, label it unknown/not shown; never invent SD, SE, CI, significance, or causal direction.

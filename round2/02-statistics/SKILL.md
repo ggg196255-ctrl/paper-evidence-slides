@@ -7,6 +7,8 @@ description: Run auditable descriptive and inferential statistics on CSV or SQLi
 
 Read `/input/case.json`, `task.md`, `environment/resources.yaml`, the data dictionary, and every actual data/database file. Work in `/app/work`; put final artifacts and contract-shaped `result.json` in `/app/output`. The supplied files override labels or assumptions in the prompt.
 
+See `REFERENCES.md` for the audited open-source design references. They inform method selection and evidence structure; no formal-case answers or vendored project code are included.
+
 ## Lock the estimand before computing
 
 Write `/app/work/analysis_plan.json` using `PLAN.md`. Record the scientific question, outcome, grouping/predictor fields, design (`independent`, `paired`, or `repeated`), units, population represented, alpha, multiplicity family, and every authorized cleaning rule. If units, pairing key, category order, or database table is ambiguous, stop the affected analysis and report the ambiguity. Do not convert missing values to zero, delete outliers merely because they are extreme, or choose a method because it gives a smaller p value.

@@ -7,6 +7,8 @@ description: Orchestrate research data import, validation, cleaning, statistical
 
 Read `/input/case.json`, `task.md`, `environment/resources.yaml`, all source/data-dictionary files, and the complete `output_contract`. Work in `/app/work`; final artifacts and `result.json` belong in `/app/output`. Actual source bytes and schemas are authoritative.
 
+See `REFERENCES.md` for the open-source pipeline/versioning ideas adapted into the lightweight checkpoint manifest.
+
 ## Build the evidence graph
 
 Create `/app/work/run_plan.json` from `RUN_PLAN.md`. Define the question, observational unit, source tables, keys, units, joins, missing/duplicate/outlier policies, analysis design, requested figures, report audience, and output contract. Unresolved units, keys, pairing, or category semantics are blocking—not prompts to guess.

@@ -7,6 +7,8 @@ description: Correct scientific figure labels and produce the explicitly request
 
 Read `/input/case.json`, `task.md`, `environment/resources.yaml`, every source image/vector, the authoritative correction/glossary table, font requirements, target language, and full `output_contract`. Work in `/app/work`; actual updated figure, preview, label audit, sources, and `result.json` belong in `/app/output`.
 
+See `REFERENCES.md` for the open-source font and SVG rendering systems informing glyph-preserving validation.
+
 ## Build an exact change contract
 
 Hash each input. Write `/app/work/labels.json` using `LABEL_SCHEMA.json`. For every target record stable ID/location/object anchor, exact old token, exact approved Chinese and/or English string, required language, unit/symbol code points, line-break permission, alignment, and minimum size. Copy text from the supplied table; do not translate, abbreviate, pluralize, change capitalization, normalize scientific symbols into different characters, or drop qualifiers to make text fit.

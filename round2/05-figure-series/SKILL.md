@@ -7,6 +7,8 @@ description: Reuse supplied scientific figure assets and unify a related figure 
 
 Read `/input/case.json`, `task.md`, `environment/resources.yaml`, every source figure/asset/reference, and the entire `output_contract`. Work in `/app/work`; actual unified SVGs, PNG previews, ledgers/configuration, audits, and `result.json` belong in `/app/output`. Do not invent scientific objects from a style reference.
 
+See `REFERENCES.md` for the open-source SVG/rendering projects informing deterministic assembly and preview verification.
+
 ## Freeze content before styling
 
 Create `/app/work/content_ledger.json` for every figure: figure ID, canvas orientation/aspect, ordered panels, each scientific object and count, labels, nodes, directed/undirected edges, arrow direction, containment, relative stage/order, and immutable colors/symbols if semantically meaningful. Record ambiguous items rather than resolving them aesthetically. Hash every input.
