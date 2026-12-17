@@ -1,22 +1,36 @@
 # Paper Evidence Slides
 
-玻尔第二期「论文转学术 PPT」赛题（ppt-c7b80f0d）的 Agent Skill。输入是实际论文、任务要求、母版和逐页计划，输出可编辑 PPTX、逐页证据和构建记录。渲染和任务规定的 result.json 由 Agent 根据现场环境与合同完成。
+玻尔第二期「论文转学术 PPT」赛题（`ppt-c7b80f0d`）的 Agent Skill。它把真实论文、案例约束和 PPTX 模板组织为可编辑汇报，并让每页主张、数字、图表与讲稿可回到原文定位。
 
 ## 最小调用
 
-需要 Python 3.9+ 和 python-pptx 1.0.2。优先使用赛题环境预装依赖。独立使用可以运行 `python -m pip install python-pptx==1.0.2`。下面是明确标记的合成示例。
+运行环境需要 Python 3.9+、`python-pptx` 1.0.2 和 Pillow；官方案例环境预装科学 Python 与 Office/PDF 工具。`example.json` 是合成软件示例，不是正式案例答案。
 
 ```sh
-python build.py build example.json demo-output
-python build.py inspect demo-output/deck.pptx
+python pipeline.py audit example.json
+python pipeline.py build example.json demo-output
+python pipeline.py verify example.json demo-output
+python selftest.py
+python validate_submission.py .
 ```
 
-预期生成两个可编辑幻灯片、包含对应定位的 evidence.json 和包含运行信息的 build.json。可在计划根对象添加 template 指定已有 PPTX，路径相对计划文件。只有明确允许无模板时才省略。每页可添加 layout、title_idx、body_idx 指定布局和占位符，或由工具根据实际母版推断。每条证据包含 source、page、locator、quote。values 中的 evidence 是从零开始的本页证据索引。可选 figure 包含 path、box [x,y,width,height]（英寸）和 evidence，支持常见图片格式，保持纵横比。caption 可写入模板下方的明确可用区域，或由 Agent 直接写入页内文字。
+`build` 生成可编辑 `deck.pptx`、`evidence.json`、`plan.json` 和 `build.json`。在实际案例中，应使用给定 Office renderer 生成同名 PDF 与 `slide-*.png`，视觉检查并修正后再执行：
 
-## 公开参考
+```sh
+python pipeline.py result /input/case.json /app/work/plan.json /app/output
+```
 
-- [sprw-li/paper-to-academic-deck](https://github.com/sprw-li/paper-to-academic-deck) 是同题公开作品。参考了先定位原文再排版、扫描实际布局、明确记录渲染失败的设计。此处的实现独立编写。
-- [HKUDS/Paper2Slides](https://github.com/HKUDS/Paper2Slides) 提供论文到演示的流程参考。
-- [PptxGenJS](https://github.com/gitbrent/PptxGenJS) 展示原生、可编辑的演示对象。这里使用 python-pptx 保留输入母版。
-- [SciencePlots](https://github.com/garrettj403/SciencePlots) 提供科研图的排版参考。若案例需重绘数据，沿用清楚的单位、刻度和图例，并保留原文数据与误差定义。
+计划字段、数字例外和图片框规则见 `PLAN_SCHEMA.md`。完整的 Agent 操作流程、失败状态和复核门见 `SKILL.md`。公开参考及本项目与其边界见 `REFERENCES.md`。
+
+## 可执行质量门
+
+- 每页至少一个能在指定物理页解析的逐字锚点。
+- 每个可见或口述数字都需绑定同页证据，非科研数字必须说明豁免理由。
+- 备注与正文相似度不得超过计划阈值。
+- 页数、项目符号数、占位符和图片证据索引在构建前检查。
+- 使用模板时，主题、母版和布局 OOXML 必须逐项保持。
+- 保存后重新打开并核对页数、标题和讲稿。
+- 缺少真实 PDF/PNG 渲染时，`result.json` 只能标记为 `partial`。
+
+许可证：MIT。
 

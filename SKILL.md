@@ -1,27 +1,68 @@
 ---
 name: paper-evidence-slides
-description: Convert an actual research paper and an academic PPT template into editable slides, speaker notes, and page-level evidence. Use for Bohrium 论文转学术 PPT, journal clubs, and research briefings that require traceable claims.
+description: Turn an actual research paper or supplied research material plus an optional PPTX template into an editable academic deck with non-redundant speaker notes, page-level verbatim evidence, and rendered previews. Use for 论文转学术 PPT, journal clubs, conference talks, or Harbor cases with /input/case.json; do not use to invent scientific conclusions, polish manuscripts, or design new research figures.
 ---
 
 # Paper Evidence Slides
 
-In Harbor read /input/case.json, the actual task.md, and environment/resources.yaml first. Locate primary source, supplement, exact audience, duration, language, slide count, template, and output_contract. The actual material controls scientific facts. Keep intermediate work in /app/work and deliver only final artifacts under /app/output. Save a result.json with case_id and every exact field in the provided output_contract. Use its field types and descriptions. Keep distinct missing-input, uncertain-evidence, failed-tool, and successful states. Do not claim scientific correctness from a technical check.
+Convert continuous research prose into a talk that can be delivered and audited: one page-level claim, the evidence needed to support it, a distinct speaking cue, and an editable layout inherited from the supplied template. Scientific facts always come from the actual case materials.
 
-## Build a source map
+## Start from the case contract
 
-Use the installed PDF tool or `pdftotext -layout -enc UTF-8 SOURCE.pdf /app/work/source.txt`. A form-feed separates physical PDF pages. Supply text extracted from the entire actual source, including appendix where relevant, to the builder. For scanned pages use the installed OCR, then inspect the physical pages and correct OCR against the image before writing page text. Identify page labels separately from physical PDF page indexes. For doc/text inputs create verified form-feed-separated source text and record the heading/section identifier together with each locator. Use distinct source IDs for each document. Do not use a source label, abstract alone or reference list as evidence for a result.
+In Harbor read `/input/case.json`, `/input/task.md`, and `environment/resources.yaml` before any content work. Discover files by content and extension rather than guessed names. Record the case ID, audience, duration, language, exact slide limit, primary and supplementary sources, template/start deck, font or software constraints, and every field/type in `output_contract`.
 
-From methods, results, and limitations, write a narrative for the requested audience. Allocate the time budget before drafting. Include the question, the study design and comparator, the result driving the conclusion, and the boundary of inference. Cover each case-specific requirement explicitly. Keep one claim per slide and choose slide titles that state conclusions where justified. For measured claims capture the number, unit, population, condition, and statistic together. Show associative and causal evidence at the appropriate strength. Separate author findings from prior work and demonstrations.
+Work in `/app/work`; write actual final artifacts to `/app/output` early and improve them in place. Never place credentials there. A missing source, unreadable scan, renderer failure, uncertain interpretation, and successful run are different states. Preserve an editable partial deck and describe the concrete limit instead of reporting false success.
 
-## Compose the deck
+## Establish the evidence ledger
 
-Use example.json as the plan interface. Give each page at least one short verbatim source anchor, its document ID and 1-based page index, with a human-readable locator including the actual figure/table/section and panel when applicable. Put scientific values in values, with the original printable token (e.g. 0.42 mm) and a zero-based anchor index. A verified anchor proves location only. Compare all visible and spoken numerical claims and labels against their original context manually. For a quantitative slide use exact data with axis labels, units, uncertainty definitions and source. Prefer native PowerPoint charts/tables when the complete values are available. For a paper figure render the original PDF page and crop the needed panel with the installed tool. Retain axes and legends, cite the panel and physical page, and verify the crop visually. If using reportable data inferred by digitization, identify it as estimated and record the method. Label drawings as schematics and specify when a figure is illustrative. Use a nonredundant note per slide containing how to explain the result, what qualifies it, and the transition. Do not invent results for inaccessible sources.
+Extract the entire primary source, not only the abstract. Prefer the installed PDF text tool; `pdftotext -layout -enc UTF-8 SOURCE.pdf /app/work/SOURCE.txt` is an acceptable fallback. Keep one form-feed per physical PDF page. For a scan, OCR the relevant pages, inspect the rendered page, and correct the quoted anchor before relying on it. Give each document a stable source ID; distinguish physical PDF index from printed page label.
 
-Run `python /skills/weekly-skill/build.py inspect TEMPLATE.pptx`. Respect exact prescribed layout indices and placeholder IDs. Otherwise let the builder select a compatible master layout. Use original slide masters and layouts, never replace the supplied theme. Use the case-provided font and typography constraints. An optional figure uses a blank region on the selected layout. If render shows crowding, shorten or relocate content to a compatible layout and rerun, never shrink text below the case minimum. When native chart/table features or prescribed formatting exceed the helper, extend the generated PPTX with python-pptx or use the platform authoring tool while retaining original layouts and notes. Save the actual script/plan or modification log and revalidate edits.
+For every candidate claim record a short verbatim quote, source ID, 1-based physical page, section, and figure/table/panel when present. A reference-list entry, title, or domain label is not evidence for a result. For a measurement keep value, unit, population, condition, comparator, statistic, and uncertainty definition together. Mark author results, prior work, schematics, demonstrations, and inferred/digitized values as different evidence classes. Do not upgrade association to causation or invent inaccessible data.
 
-`python /skills/weekly-skill/build.py build /app/work/plan.json /app/output` produces deck.pptx, evidence.json and build.json. Each locator and each declared number must resolve before rendering. Keep the filenames required by the case and record any changes.
+## Plan the talk before laying it out
 
-## Render and close
+Allocate slides to the requested time and audience. Build a contribution-led sequence rather than mirroring section order: question and gap; study design/comparator; core method; decisive results; interpretation; limitations/boundary; take-away. Cover case-specific requirements explicitly. Each content slide should make one defensible claim in its title and use only the evidence required to explain that claim.
 
-Use the installed office renderer. If LibreOffice is available, run `soffice -env:UserInstallation=file:///app/work/lo-profile --headless --convert-to pdf --outdir /app/output /app/output/deck.pptx`. Run `pdftoppm -r 120 -png /app/output/deck.pdf /app/output/slide` if raster previews are required. Inspect a montage and the trouble spots at full size. Check page count against both outline and export, last lines in body boxes, figure legibility, original master/footer, actual notes, and fonts with font discovery or pdffonts. Record tool versions, template hash, each revision, unresolved uncertainties, actual renderer outcome and artifact paths. If a faithful rendering fails preserve the editable deck and mark the result partial. If the helper rejects a source or layout, report the concrete cause and correct the plan or use the installed authoring tool. Deliver complete partial artifacts early, then improve after checking them against the case. Do not include formal answers in the Skill package.
+Use `example.json` as the plan interface and `PLAN_SCHEMA.md` for conditional fields. Every slide needs at least one resolving evidence anchor. Put every visible or spoken numeric token in `values` with the original printable token and its zero-based evidence index; use `numeric_exemptions` only for non-scientific identifiers such as an audience-specified year, with a reason. Notes must add explanation, qualification, transition, or an anticipated question rather than repeat bullets. Record unresolved scientific interpretation in `uncertainty` and the plan-level `uncertainties` list.
+
+## Respect the supplied template
+
+Run:
+
+```sh
+python /skills/weekly-skill/pipeline.py inspect TEMPLATE.pptx
+python /skills/weekly-skill/pipeline.py audit /app/work/plan.json
+```
+
+Use the prescribed master, layout, and placeholder IDs when the case specifies them. Otherwise choose a compatible inherited layout. Do not replace the theme, master, footer, or slide size. Use the case font and minimum sizes. Prefer native editable text, tables, charts, and simple diagrams. If complete chart data are unavailable, crop the original paper figure from a rendered PDF page; retain axes, legends, units, and panel labels, map it to an evidence anchor, and inspect the crop. Label a drawing as schematic and a digitized value as estimated.
+
+The helper handles editable titles/body text, notes, figures, evidence checks, and template-critical XML checks. If the case needs richer native charts/tables, extend the saved deck with an installed authoring tool, save the script or change record, and rerun verification. Never shrink text below the stated minimum to hide overflow.
+
+Build with:
+
+```sh
+python /skills/weekly-skill/pipeline.py build /app/work/plan.json /app/output
+```
+
+The build must stop on an unresolved locator, undeclared number, invalid figure anchor, notes/body duplication, slide-limit breach, missing placeholder, or changed master/theme/layout part.
+
+## Render, inspect, and finalize
+
+Use the case-provided office renderer to export the real PPTX to `/app/output/deck.pdf`, then the PDF renderer to make `/app/output/slide-1.png`, `slide-2.png`, and so on. If direct LibreOffice is available, a typical route is:
+
+```sh
+soffice -env:UserInstallation=file:///app/work/lo-profile --headless --convert-to pdf --outdir /app/output /app/output/deck.pptx
+pdftoppm -r 144 -png /app/output/deck.pdf /app/output/slide
+```
+
+Inspect a montage and every slide at readable size. Check title/body clipping, figures and labels, font substitution, footer/master preservation, contrast, page count, and whether each page can be explained in the time budget. Read the saved speaker notes. A successful technical check proves structure and traceability, not scientific correctness; compare every decisive claim to its full source context.
+
+After any correction, rerender and run:
+
+```sh
+python /skills/weekly-skill/pipeline.py verify /app/work/plan.json /app/output
+python /skills/weekly-skill/pipeline.py result /input/case.json /app/work/plan.json /app/output
+```
+
+`result.json` must contain `case_id` and every exact output-contract field with the requested type. Inspect the generated mapping against the actual contract; correct any semantically ambiguous field rather than trusting key-name inference. Return paths to the editable deck, evidence map, PDF/PNG previews, build/verification records, sources, status, uncertainties, and change record as the contract permits. If a faithful renderer is unavailable, keep `status` partial and say so. Do not ship official answers, hidden cases, fabricated benchmarks, or precomputed formal outputs inside this Skill.
 

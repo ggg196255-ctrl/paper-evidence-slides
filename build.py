@@ -1,4 +1,9 @@
-"""Build an editable academic deck from a checked, source-linked plan."""
+"""Backward-compatible entry point; the maintained implementation is pipeline.py."""
+
+if __name__ == "__main__":
+    from pipeline import main as pipeline_main
+    pipeline_main()
+    raise SystemExit
 import argparse
 import hashlib
 import json
