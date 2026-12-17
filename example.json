@@ -1,0 +1,56 @@
+{
+  "sources": {
+    "example": "example-source.txt"
+  },
+  "slides": [
+    {
+      "title": "Trace width in a board demonstration",
+      "body": [
+        "Both designs were measured at fixed supply voltage",
+        "Reference mean 0.42 mm across three boards",
+        "Modified mean 0.58 mm across three boards"
+      ],
+      "notes": "Introduce the reference design first. The width measurement provides a concrete comparison under the controlled electrical condition. Then discuss the narrow sample.",
+      "evidence": [
+        {
+          "source": "example",
+          "page": 1,
+          "quote": "The reference trace had a mean width of 0.42 mm across three boards.",
+          "locator": "Synthetic example, reference observation"
+        },
+        {
+          "source": "example",
+          "page": 1,
+          "quote": "The modified trace had a mean width of 0.58 mm across three boards.",
+          "locator": "Synthetic example, modified observation"
+        }
+      ],
+      "values": [
+        {
+          "token": "0.42 mm",
+          "evidence": 0
+        },
+        {
+          "token": "0.58 mm",
+          "evidence": 1
+        }
+      ]
+    },
+    {
+      "title": "The demonstration cannot establish yield",
+      "body": [
+        "The experiment measured width only",
+        "A production sampling plan would be needed to estimate yield"
+      ],
+      "notes": "Close by distinguishing a dimension measurement from a manufacturing outcome. Invite questions about sampling assumptions.",
+      "evidence": [
+        {
+          "source": "example",
+          "page": 1,
+          "quote": "This small demonstration cannot establish manufacturing yield.",
+          "locator": "Synthetic example, limitation"
+        }
+      ]
+    }
+  ]
+}

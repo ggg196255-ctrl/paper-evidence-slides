@@ -1,0 +1,6 @@
+Synthetic engineering example. Values below are invented for a software demo.
+Identical test boards were measured at fixed supply voltage.
+The reference trace had a mean width of 0.42 mm across three boards.
+The modified trace had a mean width of 0.58 mm across three boards.
+This small demonstration cannot establish manufacturing yield.
+
