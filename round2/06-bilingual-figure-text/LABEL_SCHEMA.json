@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "target_language": "case-defined: zh|en|bilingual",
+  "required_svg_ids": [],
+  "protected_svg_ids": [],
+  "labels": [
+    {
+      "id": "label-stable-id",
+      "old": "exact old text",
+      "expected": "exact approved output text",
+      "required_tokens": [],
+      "forbidden_tokens": [],
+      "max_lines": 2,
+      "min_font_px": 12,
+      "anchor": "case-defined object"
+    }
+  ]
+}
+

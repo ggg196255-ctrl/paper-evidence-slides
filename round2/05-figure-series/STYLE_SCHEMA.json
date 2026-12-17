@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "canvas": {"orientation": "case-defined", "aspect_ratio": "case-defined"},
+  "typography": {"family": "case-defined", "fallback": ["Arial", "Noto Sans", "sans-serif"], "label_px": 16, "panel_px": 20},
+  "strokes": {"primary_px": 2.0, "secondary_px": 1.25, "arrow_marker": "arrow-standard"},
+  "palette": {"background": "#FFFFFF", "text": "#111111", "treatment": "#0072B2", "control": "#777777", "positive": "#009E73", "warning": "#D55E00"},
+  "required_svg_ids": ["panel-root"],
+  "protected_counts": {},
+  "asset_map": []
+}
+
