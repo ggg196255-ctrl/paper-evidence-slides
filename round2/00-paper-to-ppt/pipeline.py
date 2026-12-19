@@ -97,6 +97,7 @@ def audit(plan, root):
     maximum_bullets = constraints.get("max_bullets_per_slide", 6)
     maximum_overlap = constraints.get("max_notes_body_overlap", 0.72)
     records, overlaps = [], []
+    page_texts, value_groups = {}, {}
     for number, slide in enumerate(slides, 1):
         title = normalized(slide.get("title", ""))
         notes = normalized(slide.get("notes", ""))
@@ -114,6 +115,7 @@ def audit(plan, root):
         if score > maximum_overlap:
             raise ValueError(f"Slide {number} notes repeat the body (overlap {score:.2f} > {maximum_overlap:.2f}).")
 
+        anchor_keys = []
         for anchor in anchors:
             source_id = anchor.get("source")
             if source_id not in sources:
@@ -124,8 +126,12 @@ def audit(plan, root):
             pages = sources[source_id]["pages"]
             if type(page) is not int or not 1 <= page <= len(pages):
                 raise ValueError(f"Slide {number} cites invalid physical page {page!r}.")
-            if not quote or not locator or quote not in normalized(pages[page - 1]):
+            page_key = (source_id, page)
+            if page_key not in page_texts:
+                page_texts[page_key] = normalized(pages[page - 1])
+            if not quote or not locator or quote not in page_texts[page_key]:
                 raise ValueError(f"Slide {number} evidence does not resolve: {locator or '<missing locator>'}")
+            anchor_keys.append((source_id, page, quote))
 
         declared = []
         for item in slide.get("values", []):
@@ -133,9 +139,7 @@ def audit(plan, root):
             token = normalized(item.get("token", ""))
             if type(index) is not int or not 0 <= index < len(anchors) or not token:
                 raise ValueError(f"Slide {number} has an invalid value anchor.")
-            quote = normalized(anchors[index]["quote"])
-            if not exact_token(token, quote):
-                raise ValueError(f"Slide {number} value is absent from its evidence: {token}")
+            value_groups.setdefault(anchor_keys[index], {})[token] = number
             declared.append(token)
 
         exemptions = []
@@ -173,6 +177,23 @@ def audit(plan, root):
                 raise ValueError(f"Slide {number} figure is missing: {figure.get('path')}")
             record["figure"] = {"path": str(figure_path), "sha256": digest(figure_path), "evidence": index}
         records.append(record)
+
+    for (source_id, page, quote), values in value_groups.items():
+        text = page_texts[source_id, page]
+        # Same boundaries as exact_token. Only the consumed characters must fit
+        # the quote: an endpos would hide the real suffix from the lookahead.
+        patterns = [re.compile(r"(?<![\w.])" + re.escape(token) + r"(?!\w|\.\d|[·/^])")
+                    for token in values]
+        start = text.find(quote)
+        while start != -1:
+            stop = start + len(quote)
+            if all((match := pattern.search(text, start)) and match.end() <= stop
+                   for pattern in patterns):
+                break
+            start = text.find(quote, start + 1)  # Include overlapping occurrences.
+        else:
+            raise ValueError(f"No single quote occurrence supports all values on "
+                             f"{source_id!r} page {page} (value: slide): {values}")
 
     return {
         "status": "evidence_resolved",
